@@ -14,7 +14,7 @@ const zeus = {
       "mongodb+srv://king-ranux-setting-db-2:Ransara531531@cluster0.bjie78z.mongodb.net/?retryWrites=true&w=majority",
       "mongodb+srv://king-ranux-setting-db-3:senumd@cluster0.51f2i6w.mongodb.net/?appName=Cluster0",
       "mongodb+srv://shanukasenu_db_user:Ransara531531@api-database-ranux-pro.nqvd3lj.mongodb.net/?appName=API-database-ranux-pro",
-    ];
+    ],
   imageUrl: process.env.ZEUS_PAIR_IMAGE_URL || "",
   prefix: process.env.ZEUS_PREFIX || ".",
   port: parseInt(process.env.PORT || "3000", 10),
