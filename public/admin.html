@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ZEUS MINI V2 Admin</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header>
+    <a class="brand" href="/"><span class="mark">Z</span><span><small class="muted">ADMIN</small><br><b>ZEUS MINI V2</b></span></a>
+    <nav><a href="/">Pair</a><a href="/admin.html">Admin</a></nav>
+  </header>
+  <main>
+    <form class="card" id="login" style="max-width:420px;margin:24px auto">
+      <h2>Admin panel</h2>
+      <input id="user" placeholder="Username" autocomplete="username" />
+      <input id="pass" type="password" placeholder="Password" autocomplete="current-password" />
+      <button>Enter</button>
+      <p id="bad" class="err"></p>
+    </form>
+    <section id="dash" hidden>
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <h2>Connected numbers</h2>
+        <button id="out" style="width:auto;padding:8px 14px">Sign out</button>
+      </div>
+      <p class="muted">Database zeusminiv2 · 100000 sessions per APP ID</p>
+      <div class="grid" id="slots"></div>
+      <div class="filters">
+        <button id="all" style="width:auto">All APP IDs</button>
+        <select id="country"><option value="all">All countries</option></select>
+        <input id="q" placeholder="Filter number" />
+      </div>
+      <div class="card" style="padding:0;overflow:auto">
+        <table>
+          <thead><tr><th>Number</th><th>Country</th><th>Code</th><th>APP ID</th></tr></thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+  <script>
+    let appId = "all";
+    const login = document.getElementById("login");
+    const dash = document.getElementById("dash");
+    login.onsubmit = async (e) => {
+      e.preventDefault();
+      const res = await fetch("/admin/login", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ username: user.value, password: pass.value }),
+      });
+      if (!res.ok) { bad.textContent = "Wrong username or password."; return; }
+      bad.textContent = "";
+      login.hidden = true;
+      dash.hidden = false;
+      load();
+    };
+    document.getElementById("out").onclick = async () => {
+      await fetch("/admin/logout", { method: "POST" });
+      location.reload();
+    };
+    document.getElementById("all").onclick = () => { appId = "all"; load(); };
+    document.getElementById("country").onchange = load;
+    document.getElementById("q").oninput = load;
+    async function load() {
+      const sum = await fetch("/admin/api/summary");
+      if (sum.status === 401) return;
+      const summary = await sum.json();
+      const slots = document.getElementById("slots");
+      slots.innerHTML = "";
+      Object.entries(summary.counts).forEach(([id, count]) => {
+        const b = document.createElement("button");
+        b.className = "slot" + (appId === id ? " on" : "");
+        b.innerHTML = `<small>APP ID ${id}</small><br><b>${count}</b><br><small>/ ${summary.maxPerApp}</small>`;
+        b.onclick = () => { appId = id; load(); };
+        slots.appendChild(b);
+      });
+      const country = document.getElementById("country").value;
+      const q = document.getElementById("q").value;
+      const res = await fetch(`/admin/api/sessions?appId=${appId}&country=${encodeURIComponent(country)}&q=${encodeURIComponent(q)}`);
+      const data = await res.json();
+      const seen = new Set();
+      data.rows.forEach((row) => seen.add(row.country));
+      const select = document.getElementById("country");
+      const current = select.value;
+      [...seen].sort().forEach((name) => {
+        if (![...select.options].some((o) => o.value === name)) {
+          const o = document.createElement("option");
+          o.value = name; o.textContent = name;
+          select.appendChild(o);
+        }
+      });
+      select.value = current;
+      document.getElementById("rows").innerHTML = data.rows.map((row) =>
+        `<tr><td>+${row.number}</td><td>${row.country}</td><td>+${row.dial || ""}</td><td>${row.appId}</td></tr>`
+      ).join("") || `<tr><td colspan="4">No numbers for this filter.</td></tr>`;
+    }
+  </script>
+</body>
+</html>

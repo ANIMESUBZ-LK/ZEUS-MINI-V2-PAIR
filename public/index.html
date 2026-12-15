@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ZEUS MINI V2</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header>
+    <a class="brand" href="/"><span class="mark">Z</span><span><small class="muted">PAIR NODE</small><br><b>ZEUS MINI V2</b></span></a>
+    <nav><a href="/">Pair</a><a href="/admin.html">Admin</a></nav>
+  </header>
+  <main class="hero">
+    <section>
+      <p class="muted">WHATSAPP SESSION GATE</p>
+      <h1>ZEUS MINI V2</h1>
+      <p class="muted">Sessions save in database <b>zeusminiv2</b>. One APP ID holds 100,000 numbers. A linked chat receives an image when <b>ZEUS_PAIR_IMAGE_URL</b> is set, otherwise text.</p>
+    </section>
+    <form class="card" id="form">
+      <label>WhatsApp number
+        <input id="number" inputmode="tel" placeholder="9477XXXXXXX" required />
+      </label>
+      <label>APP ID
+        <select id="server"><option value="">Auto — fill 1, then 2</option></select>
+      </label>
+      <button id="go">Get pair code</button>
+      <p id="msg" class="err"></p>
+      <div id="out" hidden>
+        <p class="muted">PAIR CODE</p>
+        <p class="code" id="code"></p>
+        <p class="muted" id="meta"></p>
+      </div>
+    </form>
+  </main>
+  <script>
+    const server = document.getElementById("server");
+    for (let i = 1; i <= 10; i++) {
+      const o = document.createElement("option");
+      o.value = String(i);
+      o.textContent = "APP ID " + i;
+      server.appendChild(o);
+    }
+    document.getElementById("form").onsubmit = async (e) => {
+      e.preventDefault();
+      const msg = document.getElementById("msg");
+      const out = document.getElementById("out");
+      msg.textContent = "Requesting code…";
+      out.hidden = true;
+      const number = document.getElementById("number").value;
+      const q = new URLSearchParams({ number });
+      if (server.value) q.set("server", server.value);
+      const res = await fetch("/code?" + q);
+      const data = await res.json();
+      if (!res.ok) { msg.textContent = data.message || "Failed"; return; }
+      msg.textContent = "";
+      out.hidden = false;
+      document.getElementById("code").textContent = data.code;
+      document.getElementById("meta").textContent = "APP ID " + data.app_id + " · ZEUS MINI V2";
+    };
+  </script>
+</body>
+</html>
