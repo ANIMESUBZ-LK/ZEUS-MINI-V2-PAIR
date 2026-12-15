@@ -6,10 +6,11 @@
   "engines": { "node": ">=20" },
   "scripts": { "start": "node index.js" },
   "dependencies": {
-    "@whiskeysockets/baileys": "^6.7.18",
-    "axios": "^1.11.0",
-    "express": "^4.21.2",
-    "mongoose": "^8.9.5",
-    "pino": "^9.6.0"
+    "@whiskeysockets/baileys": "latest",
+    "axios": "latest",
+    "express": "latest",
+    "jimp": "^1.6.1",
+    "mongoose": "latest",
+    "pino": "latest"
   }
 }
